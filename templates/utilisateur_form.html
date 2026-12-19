@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier' if user else 'Ajouter' }} utilisateur{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <h2 class="h4 mb-4">
+            <i class="bi bi-person-gear text-success"></i>
+            {{ 'Modifier' if user else 'Nouvel utilisateur' }}
+        </h2>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="POST">
+                    {% if not user %}
+                    <div class="mb-3">
+                        <label class="form-label">Nom d'utilisateur <span class="text-danger">*</span></label>
+                        <input type="text" name="username" class="form-control" required
+                               pattern="[a-z0-9._-]{3,30}" placeholder="ex: agent1">
+                        <div class="form-text">Minuscules, sans espaces</div>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label">Nom complet</label>
+                        <input type="text" name="nom_complet" class="form-control"
+                               value="{{ user.nom_complet if user else '' }}" placeholder="Prénom Nom">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mot de passe {{ '' if user else '*' }}</label>
+                        <input type="password" name="password" class="form-control"
+                               {{ 'required' if not user else '' }}
+                               placeholder="{{ 'Laisser vide pour ne pas changer' if user else '••••••••' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rôle</label>
+                        <select name="role" class="form-select">
+                            <option value="agent" {% if user and user.role == 'agent' %}selected{% endif %}>Agent</option>
+                            <option value="admin" {% if user and user.role == 'admin' %}selected{% endif %}>Administrateur</option>
+                        </select>
+                    </div>
+                    {% if user %}
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" name="actif" value="1" class="form-check-input" id="actif"
+                               {% if user.actif %}checked{% endif %}>
+                        <label class="form-check-label" for="actif">Compte actif</label>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('utilisateurs') }}" class="btn btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

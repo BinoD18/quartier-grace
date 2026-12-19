@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Scanner une fiche{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <h2 class="h4"><i class="bi bi-camera text-primary"></i> Scanner une ancienne fiche</h2>
+    <p class="text-muted">Prenez une photo ou importez une image de la fiche physique.<br>
+    L'OCR extraira automatiquement les informations pour pré-remplir le formulaire.</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data" id="scan-form">
+
+                    <!-- Aperçu caméra / photo -->
+                    <div id="camera-box" class="mb-3 position-relative rounded overflow-hidden bg-dark"
+                         style="aspect-ratio: 4/3; max-height: 360px; display: none;">
+                        <video id="video-preview" autoplay playsinline muted
+                               style="width:100%; height:100%; object-fit:cover;"></video>
+                        <canvas id="photo-canvas" style="display:none;"></canvas>
+                        <img id="photo-preview" alt="Fiche capturée"
+                             style="width:100%; height:100%; object-fit:cover; display:none;">
+                    </div>
+
+                    <!-- Boutons caméra -->
+                    <div class="d-flex flex-wrap gap-2 mb-3 justify-content-center">
+                        <button type="button" class="btn btn-primary" id="btn-start-camera">
+                            <i class="bi bi-camera-video"></i> Ouvrir la caméra
+                        </button>
+                        <button type="button" class="btn btn-success" id="btn-capture" style="display:none;">
+                            <i class="bi bi-camera-fill"></i> Prendre la photo
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="btn-retake" style="display:none;">
+                            <i class="bi bi-arrow-repeat"></i> Reprendre
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" id="btn-stop-camera" style="display:none;">
+                            <i class="bi bi-x-lg"></i> Fermer
+                        </button>
+                    </div>
+
+                    <!-- Parcourir un fichier -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ou importer une image</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-folder2-open"></i></span>
+                            <input type="file" name="fiche" id="fiche-file" class="form-control"
+                                   accept="image/*" capture="environment">
+                        </div>
+                        <div class="form-text">Formats acceptés : JPG, PNG</div>
+                    </div>
+
+                    <input type="hidden" name="fiche_camera" id="fiche-camera-data">
+
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Conseils pour un bon scan :</strong>
+                        <ul class="mb-0 mt-1">
+                            <li>Éclairage uniforme, sans ombre</li>
+                            <li>Fiche bien à plat, sans plis</li>
+                            <li>Texte lisible et net</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg" id="btn-submit">
+                            <i class="bi bi-search"></i> Analyser la fiche
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="/formulaire" class="text-muted small">
+                <i class="bi bi-arrow-right"></i> Ou remplir manuellement le formulaire
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let mediaStream = null;
+const video = document.getElementById('video-preview');
+const canvas = document.getElementById('photo-canvas');
+const imgPreview = document.getElementById('photo-preview');
+const cameraBox = document.getElementById('camera-box');
+const btnStart = document.getElementById('btn-start-camera');
+const btnCapture = document.getElementById('btn-capture');
+const btnRetake = document.getElementById('btn-retake');
+const btnStop = document.getElementById('btn-stop-camera');
+const ficheData = document.getElementById('fiche-camera-data');
+const ficheFile = document.getElementById('fiche-file');
+
+btnStart.addEventListener('click', async () => {
+    try {
+        const constraints = {
+            video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1920 },
+                height: { ideal: 1440 }
+            },
+            audio: false
+        };
+        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        video.srcObject = mediaStream;
+        video.style.display = 'block';
+        imgPreview.style.display = 'none';
+        cameraBox.style.display = 'block';
+        btnStart.style.display = 'none';
+        btnCapture.style.display = 'inline-block';
+        btnStop.style.display = 'inline-block';
+        btnRetake.style.display = 'none';
+        ficheData.value = '';
+        ficheFile.value = '';
+    } catch (err) {
+        alert('Impossible d\'accéder à la caméra : ' + err.message +
+              '\nVérifiez les permissions du navigateur.');
+    }
+});
+
+btnCapture.addEventListener('click', () => {
+    if (!mediaStream) return;
+    const w = video.videoWidth;
+    const h = video.videoHeight;
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    ficheData.value = dataUrl;
+
+    imgPreview.src = dataUrl;
+    imgPreview.style.display = 'block';
+    video.style.display = 'none';
+
+    stopCamera();
+    btnCapture.style.display = 'none';
+    btnRetake.style.display = 'inline-block';
+    btnStart.style.display = 'none';
+    btnStop.style.display = 'none';
+});
+
+btnRetake.addEventListener('click', () => {
+    ficheData.value = '';
+    imgPreview.style.display = 'none';
+    imgPreview.src = '';
+    btnRetake.style.display = 'none';
+    btnStart.style.display = 'inline-block';
+    cameraBox.style.display = 'none';
+    btnStart.click();
+});
+
+btnStop.addEventListener('click', () => {
+    stopCamera();
+    cameraBox.style.display = 'none';
+    video.style.display = 'none';
+    imgPreview.style.display = 'none';
+    btnStart.style.display = 'inline-block';
+    btnCapture.style.display = 'none';
+    btnRetake.style.display = 'none';
+    btnStop.style.display = 'none';
+    ficheData.value = '';
+});
+
+function stopCamera() {
+    if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+        video.srcObject = null;
+    }
+}
+
+ficheFile.addEventListener('change', () => {
+    if (ficheFile.files && ficheFile.files[0]) {
+        stopCamera();
+        const reader = new FileReader();
+        reader.onload = e => {
+            imgPreview.src = e.target.result;
+            imgPreview.style.display = 'block';
+            video.style.display = 'none';
+            cameraBox.style.display = 'block';
+            btnStart.style.display = 'none';
+            btnCapture.style.display = 'none';
+            btnRetake.style.display = 'inline-block';
+            btnStop.style.display = 'none';
+            ficheData.value = '';
+        };
+        reader.readAsDataURL(ficheFile.files[0]);
+    }
+});
+
+document.getElementById('scan-form').addEventListener('submit', function (e) {
+    if (ficheData.value && !ficheFile.files.length) {
+        const blob = dataURLtoBlob(ficheData.value);
+        const file = new File([blob], 'fiche_scan.jpg', { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        ficheFile.files = dt.files;
+    }
+    if (!ficheFile.files.length) {
+        e.preventDefault();
+        alert('Veuillez prendre une photo ou importer une image de la fiche.');
+    }
+});
+
+function dataURLtoBlob(dataURL) {
+    const parts = dataURL.split(',');
+    const mime = parts[0].match(/:(.*?);/)[1];
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8 = new Uint8Array(n);
+    while (n--) u8[n] = bstr.charCodeAt(n);
+    return new Blob([u8], { type: mime });
+}
+
+window.addEventListener('beforeunload', stopCamera);
+</script>
+{% endblock %}

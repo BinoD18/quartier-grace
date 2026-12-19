@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<div class="hero text-center mb-5">
+    <div class="p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9);">
+        <h1 class="display-6 fw-bold text-success mb-2">
+            <i class="bi bi-house-heart"></i> Quartier La Grace de Dieu
+        </h1>
+        <p class="lead mb-1">Opération « Un ivoirien un Toit »</p>
+        <p class="text-muted">Section Jean Foly – Commune de Port-Bouët</p>
+        <p class="fw-semibold text-success fs-4 mt-3">
+            {{ total }} copropriétaire{{ 's' if total > 1 else '' }} enregistré{{ 's' if total > 1 else '' }}
+        </p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <a href="/formulaire" class="card card-action h-100 text-decoration-none text-center p-3">
+            <i class="bi bi-person-plus-fill fs-1 text-success"></i>
+            <div class="fw-semibold mt-2">Nouveau</div>
+            <small class="text-muted">Formulaire d'attribution</small>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="/scan" class="card card-action h-100 text-decoration-none text-center p-3">
+            <i class="bi bi-camera-fill fs-1 text-primary"></i>
+            <div class="fw-semibold mt-2">Scanner</div>
+            <small class="text-muted">Anciennes fiches</small>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="/registre" class="card card-action h-100 text-decoration-none text-center p-3">
+            <i class="bi bi-journal-text fs-1 text-warning"></i>
+            <div class="fw-semibold mt-2">Registre</div>
+            <small class="text-muted">Liste complète</small>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a href="/carte" class="card card-action h-100 text-decoration-none text-center p-3">
+            <i class="bi bi-geo-alt-fill fs-1 text-danger"></i>
+            <div class="fw-semibold mt-2">Carte</div>
+            <small class="text-muted">Géolocalisation</small>
+        </a>
+    </div>
+</div>
+
+{% if derniers %}
+<div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+        <i class="bi bi-clock-history"></i> Derniers enregistrements
+    </div>
+    <ul class="list-group list-group-flush">
+        {% for a in derniers %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{{ a.nom }} {{ a.prenoms }}</strong>
+                <br><small class="text-muted">Lot {{ a.numero_lot or '—' }} · Ilot {{ a.ilot or '—' }}</small>
+            </div>
+            <a href="{{ url_for('fiche_pdf', id=a.id) }}" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-file-earmark-pdf"></i> Fiche
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,241 @@
+:root {
+    --vert: #1B7A3D;
+    --vert-clair: #2E9B4F;
+    --vert-bg: #e8f5e9;
+    --touch-min: 44px; /* Apple HIG / Material min touch target */
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    background-color: #f7faf7;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+main {
+    flex: 1;
+}
+
+/* Touch-friendly buttons */
+.btn {
+    min-height: var(--touch-min);
+    padding: 0.5rem 1rem;
+}
+
+.btn-lg {
+    min-height: 52px;
+    font-size: 1.1rem;
+}
+
+.form-control, .form-select {
+    min-height: var(--touch-min);
+    font-size: 16px; /* évite le zoom auto iOS */
+}
+
+.form-control-lg {
+    min-height: 52px;
+}
+
+.nav-link {
+    padding: 0.75rem 1rem !important;
+    min-height: var(--touch-min);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.card-action {
+    transition: transform .15s, box-shadow .15s;
+    border: 1px solid #d4edda;
+    border-radius: 14px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-action:active {
+    transform: scale(0.97);
+}
+
+.card-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(27, 122, 61, .15);
+}
+
+.navbar-brand span {
+    letter-spacing: .3px;
+}
+
+.nav-link.active {
+    font-weight: 600;
+    border-bottom: 2px solid white;
+}
+
+.table thead th {
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.form-label {
+    font-weight: 500;
+    font-size: .9rem;
+    margin-bottom: 0.3rem;
+}
+
+/* GPS status badge */
+.gps-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.gps-badge.good { background: #d4edda; color: #155724; }
+.gps-badge.medium { background: #fff3cd; color: #856404; }
+.gps-badge.bad { background: #f8d7da; color: #721c24; }
+.gps-badge.idle { background: #e9ecef; color: #6c757d; }
+
+/* Camera box */
+#camera-box {
+    border: 2px solid var(--vert);
+}
+
+/* ----- Mobile (< 576px) ----- */
+@media (max-width: 575.98px) {
+    .hero h1, .hero .display-6 {
+        font-size: 1.35rem;
+    }
+    .card-action {
+        padding: 1rem 0.5rem !important;
+        min-height: 100px;
+    }
+    .card-action .fs-1 {
+        font-size: 1.75rem !important;
+    }
+    .table {
+        font-size: 0.8rem;
+    }
+    .btn-group .btn {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    footer small {
+        font-size: 0.7rem;
+    }
+}
+
+/* ----- Tablette (576px – 991px) ----- */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .card-action {
+        min-height: 130px;
+    }
+    .form-control, .form-select {
+        font-size: 1rem;
+    }
+}
+
+/* ----- Tablette paysage / desktop ----- */
+@media (min-width: 992px) {
+    .container-fluid {
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+    .navbar {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+    }
+    #camera-box {
+        max-height: 220px !important;
+    }
+}
+
+/* Safe areas (encoche iPhone, etc.) */
+@supports (padding: max(0px)) {
+    body {
+        padding-left: max(0px, env(safe-area-inset-left));
+        padding-right: max(0px, env(safe-area-inset-right));
+    }
+    .navbar {
+        padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+}
+
+/* ---------- Bannière réseau ---------- */
+#network-banner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+#network-banner.show,
+#network-banner.offline {
+    display: flex;
+    background: #dc3545;
+    color: #fff;
+}
+#network-banner.online-flash {
+    display: flex;
+    background: #198754;
+    color: #fff;
+}
+
+/* ---------- Toasts ---------- */
+#toast-container {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(90vw, 360px);
+    pointer-events: none;
+}
+.app-toast {
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .25s, transform .25s;
+    text-align: center;
+}
+.app-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+.app-toast-success { background: #198754; }
+.app-toast-danger  { background: #dc3545; }
+.app-toast-warning { background: #e0a800; color: #212529; }
+.app-toast-info    { background: #0d6efd; }

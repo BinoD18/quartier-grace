@@ -1,0 +1,19 @@
+# Blueprint Render - Quartier La Grace de Dieu
+# Déploiement : New → Blueprint → connecter le dépôt GitHub
+
+services:
+  - type: web
+    name: grace-dieu-recensement
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "0"
